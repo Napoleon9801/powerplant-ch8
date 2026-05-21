@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 8 — สถานีไฟฟ้า (Electric Power Substation)</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --card: #16213e;
+    --accent: #0f3460;
+    --highlight: #e94560;
+    --gold: #f5a623;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #2d3748;
+    --formula-bg: #0a192f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', 'TH Sarabun New', 'Tahoma', 'Arial Unicode MS', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,26,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  nav span { color: var(--gold); font-weight: 700; margin-right: 0.5rem; font-size: 14px; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  nav a:hover { background: var(--accent); color: white; border-color: var(--blue); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--gold);
+    border-bottom: 3px solid var(--highlight);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+  h2 {
+    font-size: 1.4rem;
+    color: var(--blue);
+    margin: 2.5rem 0 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--card);
+    border-left: 4px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+  }
+  h3 {
+    font-size: 1.1rem;
+    color: var(--green);
+    margin: 1.5rem 0 0.75rem;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 0.25rem;
+  }
+  h4 { color: var(--gold); margin: 1rem 0 0.5rem; font-size: 1rem; }
+
+  /* ── SUMMARY BOX ── */
+  .summary-box {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    border: 2px solid var(--highlight);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .summary-box h2 {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--highlight);
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+  }
+  .summary-box ul { list-style: none; }
+  .summary-box li {
+    padding: 0.4rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .summary-box li::before { content: "★"; color: var(--gold); position: absolute; left: 0; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  /* ── BUS COMPARISON TABLE ── */
+  .bus-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 14px; }
+  .bus-table th {
+    background: var(--accent);
+    color: white;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+  }
+  .bus-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .bus-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+  .bus-table tr:hover td { background: rgba(96,165,250,0.08); }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 1px;
+  }
+  .tag-rec { background: #166534; color: #86efac; }
+  .tag-abbr { background: var(--accent); color: var(--blue); }
+  .tag-kv { background: #7c3aed; color: #e9d5ff; }
+  .pro { color: var(--green); }
+  .con { color: var(--highlight); }
+
+  /* ── FORMULA ── */
+  .formula-block {
+    background: var(--formula-bg);
+    border: 1px solid #1e40af;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin: 0.75rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    overflow-x: auto;
+  }
+  .formula-block .eq { color: #93c5fd; font-size: 1.1rem; line-height: 2; }
+  .formula-block .var-list { color: var(--muted); font-size: 13px; margin-top: 0.5rem; font-family: 'Tahoma', sans-serif; }
+  .formula-block .var-list li { margin: 0.2rem 0; }
+
+  /* ── IMPORTANT ── */
+  .important {
+    background: rgba(233,69,96,0.12);
+    border: 1px solid rgba(233,69,96,0.4);
+    border-radius: 8px;
+    padding: 0.75rem 1.25rem;
+    margin: 0.75rem 0;
+    font-weight: 600;
+    color: #fda4af;
+  }
+  .note {
+    background: rgba(245,166,35,0.1);
+    border-left: 3px solid var(--gold);
+    padding: 0.6rem 1rem;
+    margin: 0.5rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    color: #fde68a;
+  }
+
+  /* ── COLLAPSIBLE ── */
+  details { margin: 0.75rem 0; }
+  summary {
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--blue);
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s;
+  }
+  summary:hover { background: var(--accent); }
+  summary::before { content: "▶"; font-size: 10px; transition: transform 0.2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details > *:not(summary) { padding: 0.75rem; }
+
+  /* ── GRID 2-COL ── */
+  .col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 700px) { .col2 { grid-template-columns: 1fr; } }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .compare-table th { background: var(--accent); color: white; padding: 0.6rem; }
+  .compare-table td { padding: 0.6rem; border: 1px solid var(--border); }
+  .compare-table .yes { color: var(--green); font-weight: bold; }
+  .compare-table .no { color: var(--highlight); }
+  .compare-table .hdr-ngr { background: rgba(124,58,237,0.3); }
+  .compare-table .hdr-gg { background: rgba(16,185,129,0.3); }
+
+  ul.content-list { list-style: none; padding: 0; }
+  ul.content-list li {
+    padding: 0.35rem 0 0.35rem 1.5rem;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  ul.content-list li::before { content: "▸"; color: var(--blue); position: absolute; left: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--highlight);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-green { background: #166534; color: #86efac; }
+  .badge-blue { background: #1d4ed8; color: #bfdbfe; }
+
+  /* ── RESISTIVITY TABLE ── */
+  .rho-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rho-table th { background: var(--accent); color: white; padding: 0.5rem 1rem; }
+  .rho-table td { padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); }
+  .rho-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; color: black; font-size: 12px; }
+    nav { display: none; }
+    .summary-box { background: #f8f8f8; border: 2px solid #333; color: black; }
+    .summary-box h2, h1, h2, h3 { color: black; }
+    .card { background: #f5f5f5; border: 1px solid #ccc; }
+    .formula-block { background: #f0f0f0; border: 1px solid #333; color: black; }
+    .formula-block .eq { color: #1a1a6e; }
+    .formula-block .var-list { color: #444; }
+    .important { background: #ffe4e8; border: 1px solid #e00; color: #700; }
+    .note { background: #fffbeb; border-left: 3px solid #d97706; color: #7c5206; }
+    details { page-break-inside: avoid; }
+    summary { background: #e8e8e8; color: black; border: 1px solid #999; }
+    .bus-table th, .compare-table th, .rho-table th { background: #333; }
+    a { color: black; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span>บทที่ 8</span>
+  <a href="#intro">1. บทนำ</a>
+  <a href="#structure">2. โครงสร้าง</a>
+  <a href="#busarr">3. Bus Arrangement</a>
+  <a href="#grounding">4. การต่อลงดิน</a>
+  <a href="#et">5. Earthing Transformer</a>
+  <a href="#ngr">6. NGR</a>
+  <a href="#groundgrid">7. Ground Grid</a>
+  <a href="#compare">8. NGR vs Grid</a>
+  <a href="#formulas">📐 สูตรรวม</a>
+</nav>
+
+<div class="container">
+
+  <h1>บทที่ 8 — สถานีไฟฟ้า</h1>
+  <p class="subtitle">Electric Power Substation · ENG29 3152 (529305) · SUT · อ.ธนัดชัย กุลวรวานิชพงษ์ &amp; อ.ทศพล รัตน์นิยมชัย</p>
+
+  <!-- SUMMARY BOX -->
+  <div class="summary-box">
+    <h2>⚡ สรุปสั้น — ออกสอบแน่นอน</h2>
+    <ul>
+      <li>สถานีไฟฟ้าแบ่งเป็น <strong>AIS</strong> (เปิดโล่ง, switchyard) และ <strong>GIS</strong> (ในอาคาร, SF₆, พื้นที่น้อยกว่า)</li>
+      <li>ระบบบัส 7 แบบ — ออกสอบบ่อย: <strong>BAAH (Breaker-and-a-half)</strong> ใช้ 230–500 kV, <strong>DBDB</strong> ใช้ 500 kV, <strong>DMAST</strong> ใช้ 115 kV (นครราชสีมา 2)</li>
+      <li>แรงดันสัมผัส: <code>V<sub>touch</sub> = I<sub>B</sub>(R<sub>B</sub> + Z<sub>th</sub>)</code>, Z<sub>th</sub> = R<sub>f</sub>/2 · แรงดันช่วงก้าว: Z<sub>th</sub> = 2R<sub>f</sub></li>
+      <li>R<sub>B</sub> = <strong>1000 Ω</strong> (IEEE), กระแสสูงสุด: 50 kg = 0.116/√t<sub>s</sub> · 70 kg = 0.157/√t<sub>s</sub></li>
+      <li>ρ<sub>E</sub> = 547f<sup>−0.434</sup> → ที่ 50 Hz ≈ <strong>100 Ω·m</strong>, ρ<sub>s</sub> หินบด ≈ 3000, ยางมะตอย ≈ 10,000</li>
+      <li>Earthing Transformer ไทยนิยม <strong>Zig-Zag</strong>, ใช้ร่วม NGR — ปัญหาระบบไม่มี neutral: SLGF ตรวจยาก, overvoltage 1.7–3 pu</li>
+      <li><strong>Ground Grid ต้องมี 100%</strong> ทุกสถานี; NGR มีเฉพาะระบบที่ต้องจำกัดกระแสฟอลต์ (MV 3.3–33 kV)</li>
+    </ul>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="intro">1. บทนำ — สถานีไฟฟ้าคืออะไร?</h2>
+  <div class="card">
+    <ul class="content-list">
+      <li>สถานีไฟฟ้า = อาณาบริเวณที่มีการ<strong>เชื่อมต่อของสายส่งกำลังไฟฟ้า</strong></li>
+      <li>เป็นจุดที่มีการ<strong>เปลี่ยนระดับแรงดันไฟฟ้า</strong>ผ่านหม้อแปลงกำลัง</li>
+      <li>มีอุปกรณ์ <strong>ตรวจวัด (Measuring)</strong> และ <strong>ตัดตอน (Switching)</strong> จำนวนมาก เพื่อวัตถุประสงค์ในการตรวจสอบและใช้ป้องกันระบบไฟฟ้า</li>
+    </ul>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="structure">2. โครงสร้างของสถานีไฟฟ้า</h2>
+
+  <div class="col2">
+    <div class="card">
+      <h4>🌤️ AIS — Air-Insulated Substation</h4>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:0.75rem;">สถานีไฟฟ้าแบบเปิดโล่ง (Outdoor)</p>
+      <ul class="content-list">
+        <li>บริภัณฑ์วางอยู่บนลาน เรียกว่า <strong>Switchyard</strong></li>
+        <li>ฉนวนเป็น<strong>อากาศ</strong></li>
+        <li>มีรูปแบบการจัดบัสหลายแบบ</li>
+      </ul>
+      <p style="margin-top:0.75rem; font-size:13px; color:var(--muted);">อุปกรณ์หลัก:</p>
+      <p style="font-size:14px;">
+        <span class="tag tag-abbr">SA</span> Surge Arrester &nbsp;
+        <span class="tag tag-abbr">VT</span> Voltage Transformer<br>
+        <span class="tag tag-abbr">CT</span> Current Transformer &nbsp;
+        <span class="tag tag-abbr">CB</span> Circuit Breaker<br>
+        <span class="tag tag-abbr">DS</span> Disconnecting Switch &nbsp;
+        <span class="tag tag-abbr">TR</span> Power Transformer
+      </p>
+    </div>
+    <div class="card">
+      <h4>🏢 GIS — Gas-Insulated Switchgear</h4>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:0.75rem;">สถานีไฟฟ้าแบบในอาคาร (Indoor)</p>
+      <ul class="content-list">
+        <li>บรรจุในแก๊ส <strong>SF₆</strong> ความดันสูง (3-phase encapsulated)</li>
+        <li>ใช้<strong>พื้นที่น้อยกว่า</strong> AIS มาก</li>
+        <li>ระบบการจัดบัสนิยม: <strong>SBSB</strong> และ <strong>DBSB</strong><br><span style="font-size:12px; color:var(--muted);">เพราะการจัดวางอุปกรณ์ไม่ซับซ้อน เหมาะกับภาชนะปิด</span></li>
+        <li>มีทั้ง Cable connection และ Gas-to-Air Bushing</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>โครงสร้างพื้นฐาน (1 บัส — 3 ส่วนหลัก)</h3>
+  <div class="card">
+    <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; justify-content:center; padding:0.5rem 0; font-size:15px;">
+      <div style="text-align:center; padding:0.75rem 1.25rem; background:var(--accent); border-radius:8px;">
+        <div style="color:var(--blue); font-size:12px;">①</div>
+        <div><strong>Incoming Feeders</strong></div>
+        <div style="color:var(--muted); font-size:12px;">สายส่งเดินเข้ามา</div>
+      </div>
+      <div style="color:var(--gold); font-size:1.5rem;">→</div>
+      <div style="text-align:center; padding:0.75rem 1.25rem; background:rgba(233,69,96,0.2); border:1px solid var(--highlight); border-radius:8px;">
+        <div style="color:var(--highlight); font-size:12px;">②</div>
+        <div><strong>Substation Busbars</strong></div>
+        <div style="color:var(--muted); font-size:12px;">บัสของสถานี</div>
+      </div>
+      <div style="color:var(--gold); font-size:1.5rem;">→</div>
+      <div style="text-align:center; padding:0.75rem 1.25rem; background:rgba(74,222,128,0.15); border-radius:8px;">
+        <div style="color:var(--green); font-size:12px;">③</div>
+        <div><strong>Outgoing Feeders</strong></div>
+        <div style="color:var(--muted); font-size:12px;">สายจ่ายออกจากสถานี</div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:0.75rem;">Bay = ชุดอุปกรณ์ต่อ 1 feeder ประกอบด้วย DS–CT–CB–CT–DS (ILB หรือ OFB)</p>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="busarr">3. ระบบการจัดบัส (Bus Arrangement) — 7 แบบ</h2>
+
+  <div class="important">⚡ ออกสอบเกือบทุกปี — ต้องจำ: ชื่อย่อ, จุดเด่น/ด้อย, ใช้กับระดับแรงดันไหน</div>
+
+  <table class="bus-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>ชื่อระบบ</th>
+        <th>ย่อ</th>
+        <th>จุดเด่น</th>
+        <th>ข้อเสีย</th>
+        <th>ใช้กับ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>①</td>
+        <td>Single-bus, Single-breaker</td>
+        <td><span class="tag tag-abbr">SBSB</span></td>
+        <td class="pro">ง่าย, ถูก, ใช้พื้นที่น้อย</td>
+        <td class="con">ความเชื่อถือได้ต่ำ — เบรกเกอร์เสียหาย → สถานีดับทั้งหมด</td>
+        <td><span class="tag tag-kv">สถานีเล็ก</span></td>
+      </tr>
+      <tr>
+        <td>②</td>
+        <td>Double-bus, Double-breaker</td>
+        <td><span class="tag tag-abbr">DBDB</span></td>
+        <td class="pro">ความเชื่อถือได้สูง ~100%, ไม่ใช้ DS ในการสับโหลด → ปลอดภัย</td>
+        <td class="con">ค่าใช้จ่ายสูงสุด, ใช้พื้นที่มาก, ใช้พื้นที่มาก</td>
+        <td><span class="tag tag-kv">500 kV</span></td>
+      </tr>
+      <tr>
+        <td>③</td>
+        <td>Main and Transfer bus</td>
+        <td><span class="tag tag-abbr">MATB</span></td>
+        <td class="pro">บำรุงรักษาอุปกรณ์ได้โดยไม่ดับวงจร, ความเชื่อถือได้ &gt; SBSB</td>
+        <td class="con">ต้องใช้ DS จำนวนมาก, Transfer bus โหลดเดิมเวลา → ใช้เฉพาะซ่อม</td>
+        <td><span class="tag tag-kv">ทั่วไป</span></td>
+      </tr>
+      <tr>
+        <td>④</td>
+        <td>Double-main &amp; Single-transfer</td>
+        <td><span class="tag tag-abbr">DMAST</span> <span class="badge badge-green">✓ นิยม</span></td>
+        <td class="pro">มี Main bus 2 ชุด (A &amp; B), Bus fault ที่ A → ย้ายโหลดไป B ได้, redundancy สูง</td>
+        <td class="con">Protection &amp; Interlocking ซับซ้อน, ความเสี่ยง Human Error สูง, ต้นทุน ~20–40% สูงกว่า Main-Transfer</td>
+        <td><span class="tag tag-kv">115 kV</span> traction, สถานีสำคัญ</td>
+      </tr>
+      <tr>
+        <td>⑤</td>
+        <td>Double-bus, Single-breaker</td>
+        <td><span class="tag tag-abbr">DBSB</span></td>
+        <td class="pro">Fault ที่บัสหนึ่ง → อีกบัสยังใช้งานได้, เลือกสับโหลดได้</td>
+        <td class="con">DS จำนวนมาก → ซับซ้อน, CB เสีย → วงจรนั้นดับ, ราคาสูงกว่า MATB</td>
+        <td><span class="tag tag-kv">ทั่วไป</span></td>
+      </tr>
+      <tr>
+        <td>⑥</td>
+        <td>Ring bus</td>
+        <td><span class="tag tag-abbr">Ring</span></td>
+        <td class="pro">Fault จุดใดหนึ่ง → ไม่ดับทั้งสถานี, บำรุงรักษาได้โดยไม่ดับ, CB น้อยกว่า B&amp;A</td>
+        <td class="con">CB 2 ตัวติดกัน fault → 2 วงจรดับ, ขยายยาก</td>
+        <td><span class="tag tag-kv">≤ 6 feeders</span></td>
+      </tr>
+      <tr style="background: rgba(74,222,128,0.05);">
+        <td>⑦</td>
+        <td>Breaker-and-a-half</td>
+        <td><span class="tag tag-abbr">BAAH</span> <span class="badge badge-green">✓✓ แนะนำ</span></td>
+        <td class="pro">ความเชื่อถือได้สูงมาก ≈ DBDB แต่ประหยัดกว่า, Fault หนึ่งจุด → ไม่กระทบวงจรอื่น, บำรุง CB ได้โดยไม่ดับ</td>
+        <td class="con">ซับซ้อน, ต้องการระบบป้องกันที่ดี, ค่าใช้จ่ายสูงกว่า DBSB, ใช้พื้นที่มาก</td>
+        <td><span class="tag tag-kv">230–500 kV</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">ตัวอย่างจริง: สถานีไฟฟ้า 115 kV นครราชสีมา 2 → ใช้ระบบ <strong>DMAST</strong></p>
+  <p class="note">CB ต่อ feeder: SBSB=1, MATB≈1, DBSB≈1, Ring≈1, BAAH=1.5, DBDB=2 — BAAH จึงเป็น "จุดสมดุล" ระหว่างราคาและความน่าเชื่อถือ</p>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="grounding">4. การต่อลงดินของสถานีไฟฟ้า (IEEE-80)</h2>
+
+  <h3>4.1 แรงดันสัมผัสและแรงดันช่วงก้าว</h3>
+  <div class="col2">
+    <div class="card">
+      <h4>Touch Voltage (แรงดันสัมผัส) V<sub>touch</sub></h4>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:0.5rem;">แรงดันระหว่างจุดสัมผัสมือกับตำแหน่งที่เท้ายืน</p>
+      <div class="formula-block">
+        <div class="eq">V<sub>touch</sub> = I<sub>B</sub>(R<sub>B</sub> + Z<sub>th</sub>)</div>
+        <div class="eq" style="font-size:0.9rem;">Z<sub>th</sub> = R<sub>f</sub> / 2</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Step Voltage (แรงดันช่วงก้าว) V<sub>step</sub></h4>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:0.5rem;">แรงดันระหว่างเท้าทั้งสองข้าง (ช่วง 1 ก้าว)</p>
+      <div class="formula-block">
+        <div class="eq">V<sub>step</sub> = I<sub>B</sub>(R<sub>B</sub> + Z<sub>th</sub>)</div>
+        <div class="eq" style="font-size:0.9rem;">Z<sub>th</sub> = 2R<sub>f</sub></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.2 ค่าความต้านทานของร่างกายมนุษย์</h3>
+  <div class="card">
+    <table style="font-size:14px; width:100%;">
+      <tr>
+        <td style="padding:0.3rem 1rem; border-right:1px solid var(--border);">ปลายมือถึงปลายมือทั้งสองข้าง</td>
+        <td style="padding:0.3rem 1rem; color:var(--blue); font-weight:bold;">2330 Ω</td>
+      </tr>
+      <tr>
+        <td style="padding:0.3rem 1rem; border-right:1px solid var(--border);">ปลายมือถึงปลายเท้า</td>
+        <td style="padding:0.3rem 1rem; color:var(--blue); font-weight:bold;">1130 Ω</td>
+      </tr>
+      <tr>
+        <td style="padding:0.3rem 1rem; border-right:1px solid var(--border);">ร่างกายมนุษย์รวมผิวหนัง</td>
+        <td style="padding:0.3rem 1rem; color:var(--blue);">500 – 3000 Ω</td>
+      </tr>
+      <tr style="background:rgba(233,69,96,0.1);">
+        <td style="padding:0.3rem 1rem; border-right:1px solid var(--border);"><strong>ความต้านทานของผู้ปฏิบัติงาน R<sub>B</sub> (มาตรฐาน IEEE)</strong></td>
+        <td style="padding:0.3rem 1rem; color:var(--highlight); font-weight:bold; font-size:1.1rem;">1000 Ω</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>4.3 กระแสไฟฟ้าสูงสุดที่ร่างกายทนได้ I<sub>B,max</sub></h3>
+  <div class="col2">
+    <div class="formula-block">
+      <div class="eq">I<sub>B,max</sub> = 0.116 / √t<sub>s</sub></div>
+      <div class="var-list">สำหรับผู้ปฏิบัติงานน้ำหนัก <strong>50 kg</strong></div>
+    </div>
+    <div class="formula-block">
+      <div class="eq">I<sub>B,max</sub> = 0.157 / √t<sub>s</sub></div>
+      <div class="var-list">สำหรับผู้ปฏิบัติงานน้ำหนัก <strong>70 kg</strong></div>
+    </div>
+  </div>
+  <p class="note">t<sub>s</sub> = ช่วงเวลาที่ผู้ปฏิบัติงานได้รับกระแส (วินาที)</p>
+
+  <h3>4.4 ขีดจำกัดแรงดันที่ยอมรับได้ (IEEE-80)</h3>
+  <div class="formula-block">
+    <div style="color:var(--green); font-weight:bold; margin-bottom:0.5rem;">Touch Voltage สูงสุดที่ยอมรับได้:</div>
+    <div class="eq">V<sub>touch,50</sub> = (1000 + 1.5 C<sub>s</sub>ρ<sub>s</sub>) × 0.116/√t<sub>s</sub></div>
+    <div class="eq">V<sub>touch,70</sub> = (1000 + 1.5 C<sub>s</sub>ρ<sub>s</sub>) × 0.157/√t<sub>s</sub></div>
+    <div style="color:var(--highlight); font-weight:bold; margin:0.75rem 0 0.5rem;">Step Voltage สูงสุดที่ยอมรับได้:</div>
+    <div class="eq">V<sub>step,50</sub> = (1000 + 6 C<sub>s</sub>ρ<sub>s</sub>) × 0.116/√t<sub>s</sub></div>
+    <div class="eq">V<sub>step,70</sub> = (1000 + 6 C<sub>s</sub>ρ<sub>s</sub>) × 0.157/√t<sub>s</sub></div>
+    <ul class="var-list" style="margin-top:0.75rem;">
+      <li>C<sub>s</sub> = ค่าตัวประกอบการเสื่อมสภาพของชั้นปูรองพื้น</li>
+      <li>ρ<sub>s</sub> = สภาพต้านทานของวัสดุปูพื้น (Ω·m)</li>
+    </ul>
+  </div>
+
+  <h3>4.5 สูตรคำนวณ R<sub>f</sub> และ C<sub>s</sub></h3>
+  <div class="formula-block">
+    <div class="eq">R<sub>f</sub> = ρ<sub>s</sub> × C<sub>s</sub> / (4b)</div>
+    <div class="eq">C<sub>s</sub> = 1 − (1 − ρ<sub>E</sub>/ρ<sub>s</sub>) / (1 + 22.22 h<sub>s</sub>)</div>
+    <div class="eq">ρ<sub>E</sub> = 547 f<sup>−0.434</sup> → ที่ 50 Hz ≈ <strong>100 Ω·m</strong></div>
+    <div class="eq">k = (ρ<sub>E</sub> − ρ<sub>s</sub>) / (ρ<sub>E</sub> + ρ<sub>s</sub>)</div>
+    <ul class="var-list" style="margin-top:0.75rem;">
+      <li>b = 0.08 m (รัศมีเท้าผู้ปฏิบัติงาน — ค่าคงที่ตาม IEEE)</li>
+      <li>h<sub>s</sub> = ความหนาของชั้นวัสดุปูพื้น (m)</li>
+      <li>ρ<sub>E</sub> = สภาพต้านทานของดินจริง (Ω·m)</li>
+      <li>ถ้าไม่มีวัสดุปูพื้น → C<sub>s</sub> = 1.0</li>
+    </ul>
+  </div>
+
+  <h3>4.6 ค่าสภาพต้านทานวัสดุปูพื้น ρ<sub>s</sub></h3>
+  <table class="rho-table">
+    <thead>
+      <tr><th>วัสดุ (ชนิด)</th><th>ρ<sub>s</sub> (Ω·m)</th><th>หมายเหตุ</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Loam, Garden soil, ดินร่วน</td><td>5 – 50</td><td style="color:var(--highlight);">ต่ำสุด — ไม่ควรใช้ปูพื้น</td></tr>
+      <tr><td>Clays, ดินเหนียว</td><td>8 – 50</td><td></td></tr>
+      <tr><td>Clays, sand &amp; Gravel mixtures</td><td>40 – 250</td><td></td></tr>
+      <tr><td>Sand and Gravel, ทราย/กรวด</td><td>60 – 100</td><td></td></tr>
+      <tr><td>Slate, Shale, sandstone, หินดินดาน</td><td>10 – 500</td><td></td></tr>
+      <tr><td>Crystalline rock, หินแข็ง</td><td>200 – 10,000</td><td></td></tr>
+      <tr style="background:rgba(74,222,128,0.1);"><td><strong>หินบด (Crushed Rock)</strong></td><td><strong>3000</strong></td><td style="color:var(--green);">✓ นิยมใช้ปูพื้น 8–15 cm</td></tr>
+      <tr style="background:rgba(74,222,128,0.1);"><td><strong>ยางมะตอย (Asphalt)</strong></td><td><strong>10,000</strong></td><td style="color:var(--green);">✓ ทนทาน แต่ราคาสูง</td></tr>
+    </tbody>
+  </table>
+  <p class="note">วัสดุปูพื้นต้องมีค่า ρ<sub>s</sub> <strong>สูงกว่า</strong> ρ<sub>E</sub> ของดิน จึงจะช่วยเพิ่มความต้านทานของ R<sub>f</sub> และลด I<sub>B</sub> ได้</p>
+
+  <details>
+    <summary>ตัวอย่างที่ 10.1 — คำนวณ V<sub>touch</sub> และ V<sub>step</sub> (คนน้ำหนัก 70 kg, t<sub>s</sub>=1 วินาที, ρ<sub>E</sub>=100 Ω·m)</summary>
+    <div class="card">
+      <h4>ก. ไม่มีวัสดุปูพื้น (C<sub>s</sub>=1.0, ρ<sub>s</sub>=ρ<sub>E</sub>=100)</h4>
+      <div class="formula-block">
+        <div class="eq">V<sub>touch,70</sub> = (1000 + 1.5×1.0×100) × 0.157/√1 = <span style="color:var(--green);">180.55 V</span></div>
+        <div class="eq">V<sub>step,70</sub> = (1000 + 6×1.0×100) × 0.157/√1 = <span style="color:var(--green);">251.2 V</span></div>
+      </div>
+      <h4>ข. หินบดปูพื้นหนา 10 cm (ρ<sub>s</sub>=3000 Ω·m)</h4>
+      <div class="formula-block">
+        <div class="eq">C<sub>s</sub> = 1 − (1−100/3000)/(1+22.22×0.1) = <span style="color:var(--blue);">0.7393</span></div>
+        <div class="eq">V<sub>touch,70</sub> = (1000 + 1.5×0.7393×3000) × 0.157 = <span style="color:var(--green);">651.6 V</span></div>
+        <div class="eq">V<sub>step,70</sub> = (1000 + 6×0.7393×3000) × 0.157 = <span style="color:var(--green);">2135.2 V</span></div>
+      </div>
+      <h4>ค. ยางมะตอยปูพื้นหนา 5 cm (ρ<sub>s</sub>=10,000 Ω·m)</h4>
+      <div class="formula-block">
+        <div class="eq">C<sub>s</sub> = 1 − (1−100/10000)/(1+22.22×0.05) = <span style="color:var(--blue);">0.531</span></div>
+        <div class="eq">V<sub>touch,70</sub> = (1000 + 1.5×0.531×10000) × 0.157 = <span style="color:var(--green);">1407.51 V</span></div>
+        <div class="eq">V<sub>step,70</sub> = (1000 + 6×0.531×10000) × 0.157 = <span style="color:var(--green);">5159.02 V</span></div>
+      </div>
+      <p class="note">ยิ่งวัสดุมี ρ<sub>s</sub> สูง → V<sub>touch,max</sub> และ V<sub>step,max</sub> ที่ยอมรับได้ยิ่งสูง → ปลอดภัยมากขึ้น</p>
+    </div>
+  </details>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="et">5. Earthing / Grounding Transformer</h2>
+
+  <div class="card">
+    <p>หม้อแปลงต่อลงดิน คือหม้อแปลงที่ติดตั้งในระบบที่<strong>ไม่มีจุดนิวทรัลตามธรรมชาติ</strong> เช่น ระบบ Δ (Delta) หรือ Ungrounded/Isolated system เพื่อ:</p>
+    <ul class="content-list" style="margin-top:0.75rem;">
+      <li>สร้างจุดนิวทรัลเทียม (Artificial Neutral)</li>
+      <li>ให้สามารถต่อกราวด์ระบบได้</li>
+      <li>จำกัดกระแสกราวด์ฟอลต์ ให้อยู่ในระดับที่ควบคุมได้</li>
+    </ul>
+  </div>
+
+  <div class="important">
+    ❗ ปัญหาของระบบที่<u>ไม่มี neutral</u>: (1) SLGF ตรวจจับยาก (2) Transient overvoltage 1.7–3 pu (3) รีเลย์ป้องกันทำงานไม่แน่นอน (4) เสี่ยงต่อ insulation breakdown
+  </div>
+
+  <div class="col2">
+    <div class="card">
+      <h4>① Zig-Zag Transformer <span class="badge badge-green">✓ นิยมที่สุดในไทย</span></h4>
+      <ul class="content-list">
+        <li>ขดลวด 3 เฟส แยกครึ่งแล้วไขว้ (zig-zag)</li>
+        <li>สมดุล → กระแสเป็นศูนย์ (ไม่มีโหลด)</li>
+        <li>Ground fault → กระแสรวมที่ neutral</li>
+      </ul>
+      <p class="pro" style="margin-top:0.5rem; font-size:14px;">✅ ขนาดเล็ก, Loss ต่ำ (ไม่มีโหลด), ราคาถูกกว่า Y-Δ</p>
+      <p class="con" style="font-size:14px;">❌ ไม่เหมาะกับระบบที่ต้องจ่ายโหลดจริง</p>
+      <p class="note">ไทยนิยม: <strong>Zig-Zag ET + NGR</strong> = มาตรฐานอุตสาหกรรมสถานีไฟฟ้า</p>
+    </div>
+    <div class="card">
+      <h4>② Wye-Delta (Broken Delta)</h4>
+      <ul class="content-list">
+        <li>Primary: Y (neutral ออก), Secondary: Δ (ปิดวง)</li>
+        <li>Neutral ต่อดิน (ผ่าน NGR ถ้ามี)</li>
+      </ul>
+      <p class="pro" style="margin-top:0.5rem; font-size:14px;">✅ ทนกระแสฟอลต์สูง, ใช้ร่วม protection ซับซ้อนได้</p>
+      <p class="con" style="font-size:14px;">❌ ใหญ่, ราคาแพง, Loss สูงกว่า Zigzag</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <h4>ประโยชน์ของ Earthing Transformer (สรุปตาราง)</h4>
+    <table style="width:100%; font-size:14px; border-collapse:collapse; margin-top:0.5rem;">
+      <thead>
+        <tr style="background:var(--accent);">
+          <th style="padding:0.5rem;">ประเด็น</th>
+          <th style="padding:0.5rem;">ผลลัพธ์</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">สร้าง neutral</td><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">ใช้ earth-fault/ground-fault relay ได้</td></tr>
+        <tr><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">ควบคุมกระแสลัดวงจร</td><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">ไม่ให้รุนแรงเกินไป → R<sub>NGR</sub> จำกัด I<sub>sc</sub></td></tr>
+        <tr><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">ลด overvoltage</td><td style="padding:0.4rem 0.5rem; border-bottom:1px solid var(--border);">ป้องกันอุปกรณ์อื่นๆ เสียหาย</td></tr>
+        <tr><td style="padding:0.4rem 0.5rem;">เพิ่มความปลอดภัย</td><td style="padding:0.4rem 0.5rem;">คน + ระบบ</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="ngr">6. NGR — Neutral Grounding Resistor</h2>
+
+  <div class="card">
+    <p>อุปกรณ์ที่ต่อระหว่าง <strong>Neutral ของระบบไฟฟ้า</strong> (หม้อแปลงหรือเครื่องกำเนิด) กับดิน</p>
+    <div class="important" style="margin-top:0.75rem;">📌 สรุปง่ายๆ: NGR = อุปกรณ์ควบคุม <strong>"กระแสลัดวงจรลงดิน"</strong></div>
+  </div>
+
+  <div class="col2">
+    <div class="card">
+      <h4>หน้าที่ของ NGR</h4>
+      <ul class="content-list">
+        <li>จำกัดกระแสฟอลต์ดิน SLG ให้อยู่ในระดับที่ป้องกันอุปกรณ์ได้</li>
+        <li>ช่วยให้รีเลย์ป้องกันตรวจจับฟอลต์ได้ง่ายขึ้น</li>
+        <li>ลดความเสียหายของหม้อแปลงและสายเคเบิล</li>
+        <li>ใช้ใน <strong>Medium Voltage</strong> เป็นหลัก (3.3–33 kV)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>สูตรกระแสฟอลต์ SLG</h4>
+      <div class="formula-block">
+        <div class="eq" style="font-size:0.95rem;">I<sub>f</sub> = V<sub>f</sub> / (Z<sub>1</sub> + Z<sub>2</sub> + Z<sub>0</sub> + 3Z<sub>NGR</sub>)</div>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0.5rem;">Z<sub>NGR</sub> = ความต้านทาน/อิมพีแดนซ์ของ NGR ยิ่งสูง → กระแสฟอลต์ยิ่งต่ำ</p>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="groundgrid">7. Substation Ground Grid (กราวด์กริด)</h2>
+
+  <div class="card">
+    <p>โครงสร้างลวด<strong>ทองแดงหรือเหล็กกัลวาไนซ์ฝังดิน</strong>ใต้สถานีไฟฟ้า เป็นระบบกราวด์ขนาดใหญ่ที่ครอบคลุมพื้นที่สถานีทั้งหมด</p>
+  </div>
+
+  <div class="col2">
+    <div class="card">
+      <h4>หน้าที่ของ Ground Grid</h4>
+      <ul class="content-list">
+        <li>กระจายกระแสลัดวงจรลงดินอย่างปลอดภัย</li>
+        <li>ลดแรงดันสัมผัส/ก้าว (Touch &amp; Step Voltage)</li>
+        <li>ป้องกันชีวิตบุคลากรในสถานี</li>
+        <li>ทำให้โครงสร้างโลหะทั้งหมดมีศักย์เดียวกัน (<strong>Equipotential Bonding</strong>)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>ค่าความต้านทานกราวด์กริด R<sub>g</sub></h4>
+      <div class="formula-block">
+        <div class="eq" style="font-size:0.9rem;">R<sub>g</sub> = ρ<sub>E</sub> [ 1/L<sub>T</sub> + (1/√(20A))(1 + 1/(1+h√(20/A))) ]</div>
+        <ul class="var-list">
+          <li>L<sub>T</sub> = ความยาวรวมของตัวนำฝังดิน (m)</li>
+          <li>A = พื้นที่กราวด์กริด (m²)</li>
+          <li>h = ความลึกของกราวด์กริด (m)</li>
+          <li>ρ<sub>E</sub> = สภาพต้านทานของดิน (Ω·m)</li>
+        </ul>
+      </div>
+      <p class="note">เป้าหมาย: R<sub>g</sub> ≤ <strong>1 Ω</strong> (สถานีใหญ่), 1–5 Ω (สถานีเล็ก)</p>
+    </div>
+  </div>
+
+  <h3>7.1 วัสดุปูพื้นสำหรับ Ground Grid</h3>
+  <div class="card">
+    <ul class="content-list">
+      <li>Ground Grid อย่างเดียวอาจไม่เพียงพอสำหรับ Touch/Step Voltage</li>
+      <li>การปูพื้นด้วยวัสดุที่มี ρ<sub>s</sub> สูง → เพิ่มความต้านทานของ R<sub>f</sub> → ลด I<sub>B</sub></li>
+      <li>วัสดุที่นิยม: <strong>หินบด (Crushed rock)</strong> หนา <strong>8–15 cm</strong> และ <strong>ยางมะตอย</strong></li>
+      <li>วัสดุปูพื้นต้องมี ρ<sub>s</sub> <strong>สูงกว่า</strong> ρ<sub>E</sub> ของดินเท่านั้น จึงมีผล</li>
+    </ul>
+  </div>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="compare">8. NGR กับ Ground Grid — ต่างกันอย่างไร?</h2>
+
+  <div class="important">Ground Grid = ต้องมี <strong>100%</strong> ทุกสถานีไฟฟ้า | NGR = มีเฉพาะระบบที่ต้องการจำกัดกระแสฟอลต์</div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>หัวข้อ</th>
+        <th class="hdr-ngr">NGR (Neutral Grounding Resistor)</th>
+        <th class="hdr-gg">Substation Ground Grid</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ประเภท</strong></td>
+        <td>อุปกรณ์ไฟฟ้า</td>
+        <td>โครงสร้างกราวด์</td>
+      </tr>
+      <tr>
+        <td><strong>ตำแหน่ง</strong></td>
+        <td>ต่อที่ Neutral ของหม้อแปลง/เครื่องกำเนิด</td>
+        <td>ฝังใต้พื้นสถานีทั้งหมด</td>
+      </tr>
+      <tr>
+        <td><strong>หน้าที่หลัก</strong></td>
+        <td>จำกัดกระแสฟอลต์ดิน (SLG)</td>
+        <td>ระบายกระแสฟอลต์ + ป้องกันบุคลากร</td>
+      </tr>
+      <tr>
+        <td><strong>ผลต่อระบบ</strong></td>
+        <td>ควบคุมระดับกระแสฟอลต์</td>
+        <td>ควบคุมแรงดัน Touch &amp; Step</td>
+      </tr>
+      <tr>
+        <td><strong>เกี่ยวข้องกับ</strong></td>
+        <td>Protection relay, Neutral grounding</td>
+        <td>Safety, Equipotential bonding</td>
+      </tr>
+      <tr>
+        <td><strong>ต้องมีหรือไม่</strong></td>
+        <td class="no">เฉพาะระบบที่ต้องการจำกัดกระแสฟอลต์</td>
+        <td class="yes">ต้องมี 100% ทุกสถานี</td>
+      </tr>
+      <tr>
+        <td><strong>ระดับแรงดัน</strong></td>
+        <td>MV เป็นหลัก (3.3–33 kV)</td>
+        <td>ทุกระดับแรงดัน</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:1rem;">ถ้ามี NGR → ต้องทำงานร่วมกับ Ground Grid เสมอ เพราะกระแสฟอลต์ที่ถูกจำกัดโดย NGR ยังต้องไหลลง Ground Grid เพื่อความปลอดภัย</p>
+
+  <!-- ───────────────────────────────────────── -->
+  <h2 id="formulas">📐 สูตรรวมทั้งหมด</h2>
+  <div class="formula-block">
+    <div style="color:var(--gold); font-weight:bold; margin-bottom:0.75rem;">การต่อลงดิน — IEEE Std. 80</div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.5rem 0 0.25rem;">① แรงดันสัมผัส/ช่วงก้าว</div>
+    <div class="eq">V<sub>touch</sub> = I<sub>B</sub>(R<sub>B</sub> + Z<sub>th</sub>)   ;   Z<sub>th,touch</sub> = R<sub>f</sub>/2</div>
+    <div class="eq">V<sub>step</sub>  = I<sub>B</sub>(R<sub>B</sub> + Z<sub>th</sub>)   ;   Z<sub>th,step</sub>  = 2R<sub>f</sub></div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.75rem 0 0.25rem;">② กระแสสูงสุดผ่านร่างกาย</div>
+    <div class="eq">I<sub>B,max</sub> = 0.116/√t<sub>s</sub>   (50 kg)   |   I<sub>B,max</sub> = 0.157/√t<sub>s</sub>   (70 kg)</div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.75rem 0 0.25rem;">③ ขีดจำกัดแรงดัน IEEE-80</div>
+    <div class="eq">V<sub>touch,50</sub> = (1000 + 1.5C<sub>s</sub>ρ<sub>s</sub>) × 0.116/√t<sub>s</sub></div>
+    <div class="eq">V<sub>touch,70</sub> = (1000 + 1.5C<sub>s</sub>ρ<sub>s</sub>) × 0.157/√t<sub>s</sub></div>
+    <div class="eq">V<sub>step,50</sub>  = (1000 + 6C<sub>s</sub>ρ<sub>s</sub>)   × 0.116/√t<sub>s</sub></div>
+    <div class="eq">V<sub>step,70</sub>  = (1000 + 6C<sub>s</sub>ρ<sub>s</sub>)   × 0.157/√t<sub>s</sub></div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.75rem 0 0.25rem;">④ ค่า C<sub>s</sub>, R<sub>f</sub></div>
+    <div class="eq">C<sub>s</sub> = 1 − (1 − ρ<sub>E</sub>/ρ<sub>s</sub>) / (1 + 22.22h<sub>s</sub>)   ;   ถ้าไม่มีวัสดุปู → C<sub>s</sub>=1</div>
+    <div class="eq">R<sub>f</sub> = ρ<sub>s</sub>C<sub>s</sub> / (4b)   ;   b = 0.08 m</div>
+    <div class="eq">ρ<sub>E</sub> = 547f<sup>−0.434</sup>   →   ที่ f=50 Hz: ρ<sub>E</sub> ≈ 100 Ω·m</div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.75rem 0 0.25rem;">⑤ ความต้านทานกราวด์กริด</div>
+    <div class="eq">R<sub>g</sub> = ρ<sub>E</sub>[1/L<sub>T</sub> + (1/√(20A))(1 + 1/(1+h√(20/A)))]</div>
+
+    <div style="color:var(--green); font-size:13px; margin:0.75rem 0 0.25rem;">⑥ กระแสฟอลต์ SLG (ผ่าน NGR)</div>
+    <div class="eq">I<sub>f</sub> = V<sub>f</sub> / (Z<sub>1</sub> + Z<sub>2</sub> + Z<sub>0</sub> + 3Z<sub>NGR</sub>)</div>
+  </div>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:3rem;">
+    สรุปโดย Claude Code · บทที่ 8 Electric Power Substation · ENG29 3152 · SUT
+  </p>
+
+</div>
+</body>
+</html>
